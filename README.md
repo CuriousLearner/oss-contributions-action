@@ -120,7 +120,7 @@ jobs:
 
 | Input | Required | Default | Description |
 |---|---|---|---|
-| `github_token` | Yes | `${{ github.token }}` | GitHub token with repo read access |
+| `github_token` | No | `${{ github.token }}` | Automatically provided by GitHub Actions — no setup needed. Only override if you need a custom PAT (e.g., for private repos). |
 | `config_file` | No | `.contributions.yml` | Path to config file |
 
 ## Action Outputs

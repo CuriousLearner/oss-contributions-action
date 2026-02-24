@@ -8,8 +8,8 @@ branding:
 
 inputs:
   github_token:
-    description: "GitHub token with read access to public repos"
-    required: true
+    description: "GitHub token for API access. Automatically provided by GitHub Actions — no setup needed."
+    required: false
     default: ${{ github.token }}
   config_file:
     description: "Path to the .contributions.yml config file"
