@@ -88,7 +88,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Generate OSS Contributions
-        uses: CuriousLearner/oss-contributions-action@main
+        uses: CuriousLearner/oss-contributions-action@v1
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           config_file: ".contributions.yml"
