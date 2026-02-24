@@ -1,0 +1,41 @@
+# .contributions.yml — Configuration for OSS Contributions Generator
+#
+# This file controls which PRs are fetched, how repos are displayed,
+# and where the output is written.
+
+username: "CuriousLearner"
+
+# Optional: only include PRs from these repos or orgs.
+# If omitted, all external merged PRs are included.
+# include:
+#   repos:
+#     - "microsoft/vscode"
+#     - "redisson/redisson"
+#   orgs:
+#     - "python"
+#     - "django"
+
+# Optional: exclude specific repos or orgs from the output.
+exclude:
+  repos: []
+  orgs: []
+
+# Override display names and descriptions for specific repos.
+# Keys are "owner/repo" format.
+repo_overrides:
+  microsoft/vscode:
+    display_name: "Visual Studio Code"
+    description: "Code editor by Microsoft"
+  redisson/redisson:
+    display_name: "Redisson"
+    description: "Redis client library for Java"
+  yarnpkg/yarn:
+    display_name: "Yarn"
+    description: "JavaScript package manager"
+
+# Output configuration.
+output:
+  file: "README.md"
+  start_marker: "<!-- OSS_CONTRIBUTIONS_START -->"
+  end_marker: "<!-- OSS_CONTRIBUTIONS_END -->"
+  heading: "## Open-Source Contributions"

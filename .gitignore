@@ -1,0 +1,19 @@
+# Binaries
+oss-contributions
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Test coverage
+*.out
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,28 @@
+name: "OSS Contributions Generator"
+description: "Generates a markdown section listing your open-source contributions (merged PRs) and updates your README"
+author: "Sanyam Khurana"
+
+branding:
+  icon: "git-pull-request"
+  color: "green"
+
+inputs:
+  github_token:
+    description: "GitHub token with read access to public repos"
+    required: true
+    default: ${{ github.token }}
+  config_file:
+    description: "Path to the .contributions.yml config file"
+    required: false
+    default: ".contributions.yml"
+
+outputs:
+  markdown:
+    description: "The generated markdown content"
+
+runs:
+  using: "docker"
+  image: "Dockerfile"
+  env:
+    GITHUB_TOKEN: ${{ inputs.github_token }}
+    INPUT_CONFIG_FILE: ${{ inputs.config_file }}
