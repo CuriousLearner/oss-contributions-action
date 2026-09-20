@@ -15,11 +15,12 @@ import (
 
 // PR represents a single merged pull request.
 type PR struct {
-	Number int
-	Title  string
-	URL    string
-	Repo   string // "owner/repo"
-	Owner  string
+	Number   int
+	Title    string
+	URL      string
+	Repo     string // "owner/repo"
+	Owner    string
+	MergedAt time.Time
 }
 
 // RepoInfo holds metadata about a repository.
@@ -46,11 +47,37 @@ func NewClient(token string, cfg *config.Config) *Client {
 	}
 }
 
+// buildSearchQuery builds the GitHub search query for merged PRs, including
+// optional merged: date qualifiers when a date filter is configured.
+func buildSearchQuery(cfg *config.Config, now time.Time) (string, error) {
+	query := fmt.Sprintf("type:pr author:%s is:merged -user:%s", cfg.Username, cfg.Username)
+	if cfg.DateFilter == nil {
+		return query, nil
+	}
+
+	after, before, err := cfg.DateFilter.ResolveWindow(now)
+	if err != nil {
+		return "", err
+	}
+	if after != nil {
+		query += fmt.Sprintf(" merged:>=%s", after.UTC().Format("2006-01-02"))
+	}
+	if before != nil {
+		query += fmt.Sprintf(" merged:<=%s", before.UTC().Format("2006-01-02"))
+	}
+	return query, nil
+}
+
 // FetchMergedPRs searches for all merged PRs by the configured username in external repos.
 func (c *Client) FetchMergedPRs(ctx context.Context) ([]PR, error) {
 	var allPRs []PR
+	now := time.Now()
 
-	query := fmt.Sprintf("type:pr author:%s is:merged -user:%s", c.cfg.Username, c.cfg.Username)
+	query, err := buildSearchQuery(c.cfg, now)
+	if err != nil {
+		return nil, fmt.Errorf("building search query: %w", err)
+	}
+
 	opts := &gh.SearchOptions{
 		Sort:  "created",
 		Order: "desc",
@@ -84,12 +111,21 @@ func (c *Client) FetchMergedPRs(ctx context.Context) ([]PR, error) {
 				continue
 			}
 
+			// For merged PRs, Search Issues closed_at is the merge close time
+			// available without an N+1 Pulls.Get call.
+			mergedAt := issue.GetClosedAt().Time
+
+			if c.cfg.DateFilter != nil && !c.cfg.DateFilter.MatchesMergedAt(mergedAt, now) {
+				continue
+			}
+
 			allPRs = append(allPRs, PR{
-				Number: issue.GetNumber(),
-				Title:  issue.GetTitle(),
-				URL:    issue.GetHTMLURL(),
-				Repo:   fullName,
-				Owner:  owner,
+				Number:   issue.GetNumber(),
+				Title:    issue.GetTitle(),
+				URL:      issue.GetHTMLURL(),
+				Repo:     fullName,
+				Owner:    owner,
+				MergedAt: mergedAt,
 			})
 		}
 

@@ -15,6 +15,13 @@ username: "CuriousLearner"
 #     - "python"
 #     - "django"
 
+# Optional: limit by merge date (absolute range or last_days, not both).
+# date_filter:
+#   merged_after: "2024-01-01"
+#   merged_before: "2024-12-31"
+# date_filter:
+#   last_days: 180
+
 # Optional: exclude specific repos or orgs from the output.
 exclude:
   repos: []

@@ -61,6 +61,13 @@ username: "your-github-username"
 #     display_name: "CPython"
 #     description: "The Python programming language"
 
+# Optional: keep the section recent by merge date (absolute or relative, not both)
+# date_filter:
+#   merged_after: "2024-01-01"
+#   merged_before: "2024-12-31"
+# date_filter:
+#   last_days: 180
+
 output:
   file: "README.md"
   heading: "## Open-Source Contributions"
@@ -111,6 +118,9 @@ jobs:
 | `exclude.orgs` | string[] | `[]` | Exclude repos from these orgs |
 | `repo_overrides.<repo>.display_name` | string | repo name | Custom display name |
 | `repo_overrides.<repo>.description` | string | GitHub description | Custom description |
+| `date_filter.merged_after` | string | | Only include PRs merged on or after this UTC date (`YYYY-MM-DD`) |
+| `date_filter.merged_before` | string | | Only include PRs merged on or before this UTC date (`YYYY-MM-DD`, inclusive end of day) |
+| `date_filter.last_days` | int | | Only include PRs merged within the last N days (mutually exclusive with absolute dates) |
 | `output.file` | string | `README.md` | File to update |
 | `output.start_marker` | string | `<!-- OSS_CONTRIBUTIONS_START -->` | Start marker comment |
 | `output.end_marker` | string | `<!-- OSS_CONTRIBUTIONS_END -->` | End marker comment |
@@ -132,7 +142,7 @@ jobs:
 ## How It Works
 
 1. Uses the GitHub Search API to find all merged PRs by the configured user in external repos
-2. Filters results based on include/exclude rules from the config
+2. Filters results based on include/exclude rules and optional date_filter from the config
 3. Fetches repo metadata (description) from the GitHub API
 4. Applies any display name or description overrides from the config
 5. Generates markdown grouped by repository, sorted alphabetically
